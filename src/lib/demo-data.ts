@@ -65,17 +65,17 @@ export const demoPosts: Post[] = [
   {
     id: "demo-post-3", authorId: "demo-ada", projectId: "demo-p1",
     caption: "v0.2 is in: a suction gripper replaced the claw and picks are 30% faster. Here it is clearing a mixed tray of 40 parcels.",
-    durationSeconds: 94, createdAt: "2026-12-09T17:20:00Z",
+    durationSeconds: 94, createdAt: "2026-12-09T17:20:00Z", likeCount: 0, likedByViewer: false,
   },
   {
     id: "demo-post-2", authorId: "demo-sam", projectId: "demo-p2",
     caption: "First outdoor flight with voice control. \"Check the north gutter\" → it plans the route, flies it and flags two blocked downpipes.",
-    durationSeconds: 151, createdAt: "2026-12-07T11:05:00Z",
+    durationSeconds: 151, createdAt: "2026-12-07T11:05:00Z", likeCount: 0, likedByViewer: false,
   },
   {
     id: "demo-post-1", authorId: "demo-ada", projectId: "demo-p1",
     caption: "Built this at Physical AI Build Day #1: a £640 arm that sorts parcels by reading the labels. Two days, six servos, one camera.",
-    durationSeconds: 48, createdAt: "2026-11-21T18:40:00Z",
+    durationSeconds: 48, createdAt: "2026-11-21T18:40:00Z", likeCount: 0, likedByViewer: false,
   },
 ];
 

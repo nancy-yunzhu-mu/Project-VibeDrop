@@ -81,3 +81,17 @@ begin
 exception when insufficient_privilege then raise notice 'ok  outsider cannot post';
 end $$;
 select pg_temp.expect('anyone sees posts on published projects', (select count(*) from posts), 1);
+
+-- Likes: you can like as yourself only.
+reset role;
+grant all on post_likes to authenticated;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000002');
+insert into post_likes (post_id, profile_id) select id, auth.uid() from posts limit 1;
+select pg_temp.expect('a member can like a post', (select count(*) from post_likes), 1);
+do $$
+begin
+  insert into post_likes (post_id, profile_id) select id, '00000000-0000-0000-0000-000000000003' from posts limit 1;
+  raise exception 'FAIL liked on someone else''s behalf';
+exception when insufficient_privilege then raise notice 'ok  cannot like for someone else';
+end $$;

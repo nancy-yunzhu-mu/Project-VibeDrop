@@ -64,7 +64,7 @@ export function Composer({ userId, projects }: { userId: string; projects: { id:
         </select>
       </label>
       <label className="field">
-        Video (30 seconds to 3 minutes; MP4, WebM or MOV)
+        Video: vertical (9:16) works best, 30 seconds to 3 minutes, MP4, WebM or MOV
         <input type="file" accept="video/mp4,video/webm,video/quicktime" required onChange={(e) => onFile(e.target.files?.[0])} />
       </label>
       {duration !== null && <p className="text-sm text-neutral-600">Length: {formatDuration(duration)}</p>}

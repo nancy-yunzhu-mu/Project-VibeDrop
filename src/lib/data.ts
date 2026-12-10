@@ -155,13 +155,14 @@ export async function getEvent(slug: string): Promise<{ event: EventInfo; host?:
 // ---------------------------------------------------------------------------
 
 const FEED_SELECT =
-  "*, profiles!posts_author_id_fkey(*), projects(slug, title, problem, kind, build_time_days, build_cost_gbp)";
+  "*, profiles!posts_author_id_fkey(*), projects(slug, title, problem, kind, build_time_days, build_cost_gbp), post_likes(count)";
 
-function toFeedItem(r: any): FeedItem {
+function toFeedItem(r: any, liked: Set<string> = new Set()): FeedItem {
   const post: Post = {
     id: r.id, authorId: r.author_id, projectId: r.project_id,
     videoUrl: videoUrl(r.video_path), posterUrl: videoUrl(r.poster_path),
     caption: r.caption, durationSeconds: Number(r.duration_seconds), createdAt: r.created_at,
+    likeCount: r.post_likes?.[0]?.count ?? 0, likedByViewer: liked.has(r.id),
   };
   const pr = r.projects;
   return {
@@ -182,12 +183,22 @@ function demoFeed(posts: Post[]): FeedItem[] {
   });
 }
 
+/** Which of these posts the signed-in user has liked. */
+async function likedSet(supabase: Awaited<ReturnType<typeof createClient>>, postIds: string[]): Promise<Set<string>> {
+  if (postIds.length === 0) return new Set();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return new Set();
+  const { data } = await supabase.from("post_likes").select("post_id").eq("profile_id", auth.user.id).in("post_id", postIds);
+  return new Set((data ?? []).map((l) => l.post_id));
+}
+
 /** Newest posts first, across all published projects. */
 export async function listFeed(limit = 30): Promise<FeedItem[]> {
   if (!supabaseConfigured()) return demoFeed(demoPosts).slice(0, limit);
   const supabase = await createClient();
   const { data } = await supabase.from("posts").select(FEED_SELECT).order("created_at", { ascending: false }).limit(limit);
-  return (data ?? []).map(toFeedItem);
+  const liked = await likedSet(supabase, (data ?? []).map((r) => r.id));
+  return (data ?? []).map((r) => toFeedItem(r, liked));
 }
 
 export async function listProjectPosts(projectId: string): Promise<FeedItem[]> {
@@ -195,7 +206,7 @@ export async function listProjectPosts(projectId: string): Promise<FeedItem[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("posts").select(FEED_SELECT).eq("project_id", projectId).order("created_at", { ascending: false });
-  return (data ?? []).map(toFeedItem);
+  return (data ?? []).map((r) => toFeedItem(r));
 }
 
 /** The signed-in builder and the projects they can post about. */

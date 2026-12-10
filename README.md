@@ -2,8 +2,9 @@
 
 A verified record of what builders make, starting with physical AI in London.
 
-The home page is a **video feed**, like LinkedIn: builders post 30-second to 3-minute videos, and every post
-links to its project page. Every project gets a lasting page: a short demo, build time, cost and specifications, a version history,
+The home page is a **full-screen vertical video feed**: one video per screen, scroll or swipe to the next, with
+the builder, caption and project card over the video and Like, Share and Project buttons down the side. Builders
+post 30-second to 3-minute videos, and every post links to its project page. Every project gets a lasting page: a short demo, build time, cost and specifications, a version history,
 and a **Try it** button (a live demo for software, a free pilot request for hardware). Builders choose who
 sees each layer and share the page on X. Event hosts keep their own booking tool and use VibeDrop to run
 and record the build day.
@@ -23,7 +24,8 @@ With no environment variables the site runs in **demo mode** with sample content
 To use real data, create a Supabase project, then:
 
 1. Run the files in `supabase/migrations/` in order in the Supabase SQL editor (or `supabase db push`).
-   `0002_posts.sql` also creates the public `videos` storage bucket (MP4, WebM or MOV, up to 200 MB).
+   `0002_posts.sql` also creates the public `videos` storage bucket (MP4, WebM or MOV, up to 200 MB);
+   `0003_likes.sql` adds likes.
 2. Turn on the GitHub provider under Authentication → Providers, with `<site>/auth/callback` as a redirect URL.
 3. Copy `.env.example` to `.env.local` and fill in the Supabase URL and anon key.
 

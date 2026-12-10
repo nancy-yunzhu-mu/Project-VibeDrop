@@ -74,3 +74,15 @@ export async function createPost(input: {
   revalidatePath("/");
   return { ok: true, message: "Posted." };
 }
+
+/** Like or unlike a post. In demo mode the like is kept only in the browser. */
+export async function setLike(postId: string, like: boolean): Promise<{ ok: boolean; signedIn: boolean }> {
+  if (!supabaseConfigured()) return { ok: true, signedIn: false };
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false, signedIn: false };
+  const { error } = like
+    ? await supabase.from("post_likes").upsert({ post_id: postId, profile_id: auth.user.id }, { ignoreDuplicates: true })
+    : await supabase.from("post_likes").delete().eq("post_id", postId).eq("profile_id", auth.user.id);
+  return { ok: !error, signedIn: true };
+}

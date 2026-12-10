@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RequestAccess } from "@/components/RequestAccess";
-import { FeedPost } from "@/components/FeedPost";
+import { ReelThumb } from "@/components/ReelThumb";
 import { PilotRequest, TryItLink } from "@/components/TryIt";
 import { getProject, listProjectPosts, recordView } from "@/lib/data";
 import { canView, deepestLevel, shareOnXUrl, tryItAction } from "@/lib/visibility";
@@ -63,8 +63,8 @@ async function ProjectView({ params }: { params: Promise<{ slug: string }> }) {
       {posts.length > 0 && (
         <section>
           <h2 className="mb-3 font-semibold">Videos</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {posts.map((item) => <FeedPost key={item.post.id} item={item} showProject={false} />)}
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {posts.map((item) => <ReelThumb key={item.post.id} item={item} />)}
           </div>
         </section>
       )}

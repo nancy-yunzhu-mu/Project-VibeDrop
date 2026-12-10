@@ -68,6 +68,8 @@ export interface Post {
   caption: string;
   durationSeconds: number;
   createdAt: string; // ISO
+  likeCount: number;
+  likedByViewer: boolean;
 }
 
 /** A post with what the feed needs to show alongside it. */

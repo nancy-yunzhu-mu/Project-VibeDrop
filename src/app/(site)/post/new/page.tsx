@@ -11,7 +11,7 @@ export default function NewPostPage() {
     <div className="mx-auto max-w-xl space-y-4">
       <h1 className="text-2xl font-semibold">Post a video</h1>
       <p className="text-sm text-neutral-600">
-        30 seconds to 3 minutes, like a LinkedIn video. Show the problem, the thing working, and how it works. The post
+        A vertical video of 30 seconds to 3 minutes, filmed on your phone. Show the problem, the thing working, and how it works. The post
         links to your project page.
       </p>
       <Suspense fallback={<p className="text-sm text-neutral-500">Loading…</p>}>

@@ -16,13 +16,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GB" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <header className="border-b border-neutral-200 bg-white">
-          <nav className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
+        <header className="h-12 shrink-0 border-b border-neutral-200 bg-white">
+          <nav className="mx-auto flex h-full max-w-5xl items-center justify-between px-5">
             <Link href="/" className="font-semibold">VibeDrop</Link>
-            <Link href="/login" className="text-sm text-neutral-600 hover:text-neutral-900">Sign in</Link>
+            <div className="flex items-center gap-4 text-sm">
+              <Link href="/post/new" className="font-medium text-neutral-900 hover:underline">Post a video</Link>
+              <Link href="/login" className="text-neutral-600 hover:text-neutral-900">Sign in</Link>
+            </div>
           </nav>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10">{children}</main>
+        {children}
       </body>
     </html>
   );
