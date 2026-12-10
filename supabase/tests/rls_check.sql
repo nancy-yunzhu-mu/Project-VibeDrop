@@ -56,3 +56,28 @@ exception when raise_exception then
   if sqlerrm like 'FAIL%' then raise; end if;
   raise notice 'ok  self-verification blocked';
 end $$;
+
+-- Posts: 30 s to 3 min only; only the project team can post.
+reset role;
+grant all on posts to authenticated;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+insert into posts (author_id, project_id, video_path, caption, duration_seconds)
+  values (auth.uid(), '10000000-0000-0000-0000-000000000001', 'u/a.mp4', 'First test run', 75);
+select pg_temp.expect('team member can post', (select count(*) from posts), 1);
+do $$
+begin
+  insert into posts (author_id, project_id, video_path, caption, duration_seconds)
+    values (auth.uid(), '10000000-0000-0000-0000-000000000001', 'u/b.mp4', 'Too long', 240);
+  raise exception 'FAIL a 4-minute video was accepted';
+exception when check_violation then raise notice 'ok  over 3 minutes rejected';
+end $$;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000002');
+do $$
+begin
+  insert into posts (author_id, project_id, video_path, caption, duration_seconds)
+    values (auth.uid(), '10000000-0000-0000-0000-000000000001', 'u/c.mp4', 'Not mine', 60);
+  raise exception 'FAIL an outsider posted on someone else''s project';
+exception when insufficient_privilege then raise notice 'ok  outsider cannot post';
+end $$;
+select pg_temp.expect('anyone sees posts on published projects', (select count(*) from posts), 1);

@@ -1,7 +1,8 @@
 import "server-only";
-import { demoEvents, demoProfiles, demoProjects, demoRounds } from "./demo-data";
+import { demoEvents, demoPosts, demoProfiles, demoProjects, demoRounds } from "./demo-data";
+import { videoUrl } from "./posts";
 import { createClient, supabaseConfigured } from "./supabase/server";
-import type { EventInfo, FundingRound, Profile, Project } from "./types";
+import type { EventInfo, FeedItem, FundingRound, Post, Profile, Project } from "./types";
 import { redact, type Viewer } from "./visibility";
 
 // Data access layer. With Supabase configured it reads as the signed-in user,
@@ -147,4 +148,66 @@ export async function getEvent(slug: string): Promise<{ event: EventInfo; host?:
     host: e.profiles ? toProfile(e.profiles) : undefined,
     projects: (projects ?? []).map((r) => redact(toProject(r), {})),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Video feed
+// ---------------------------------------------------------------------------
+
+const FEED_SELECT =
+  "*, profiles!posts_author_id_fkey(*), projects(slug, title, problem, kind, build_time_days, build_cost_gbp)";
+
+function toFeedItem(r: any): FeedItem {
+  const post: Post = {
+    id: r.id, authorId: r.author_id, projectId: r.project_id,
+    videoUrl: videoUrl(r.video_path), posterUrl: videoUrl(r.poster_path),
+    caption: r.caption, durationSeconds: Number(r.duration_seconds), createdAt: r.created_at,
+  };
+  const pr = r.projects;
+  return {
+    post,
+    author: toProfile(r.profiles),
+    project: {
+      slug: pr.slug, title: pr.title, problem: pr.problem, kind: pr.kind,
+      buildTimeDays: pr.build_time_days ?? undefined, buildCostGbp: pr.build_cost_gbp ?? undefined,
+    },
+  };
+}
+
+function demoFeed(posts: Post[]): FeedItem[] {
+  return posts.flatMap((post) => {
+    const author = demoProfiles.find((p) => p.id === post.authorId);
+    const project = demoProjects.find((p) => p.id === post.projectId);
+    return author && project ? [{ post, author, project }] : [];
+  });
+}
+
+/** Newest posts first, across all published projects. */
+export async function listFeed(limit = 30): Promise<FeedItem[]> {
+  if (!supabaseConfigured()) return demoFeed(demoPosts).slice(0, limit);
+  const supabase = await createClient();
+  const { data } = await supabase.from("posts").select(FEED_SELECT).order("created_at", { ascending: false }).limit(limit);
+  return (data ?? []).map(toFeedItem);
+}
+
+export async function listProjectPosts(projectId: string): Promise<FeedItem[]> {
+  if (!supabaseConfigured()) return demoFeed(demoPosts.filter((p) => p.projectId === projectId));
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("posts").select(FEED_SELECT).eq("project_id", projectId).order("created_at", { ascending: false });
+  return (data ?? []).map(toFeedItem);
+}
+
+/** The signed-in builder and the projects they can post about. */
+export async function getComposerContext(): Promise<{ userId: string; projects: { id: string; title: string }[] } | null> {
+  if (!supabaseConfigured()) return null;
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return null;
+  const { data: owned } = await supabase.from("projects").select("id, title").eq("owner_id", auth.user.id);
+  const { data: member } = await supabase
+    .from("project_members").select("projects(id, title)").eq("profile_id", auth.user.id);
+  const all = [...(owned ?? []), ...(member ?? []).map((m: any) => m.projects).filter(Boolean)];
+  const unique = [...new Map(all.map((p: any) => [p.id, { id: p.id, title: p.title }])).values()];
+  return { userId: auth.user.id, projects: unique };
 }

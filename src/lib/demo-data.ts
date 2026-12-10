@@ -1,11 +1,16 @@
 // Sample content shown when Supabase is not configured, so the site runs out of the box.
-import type { EventInfo, FundingRound, Profile, Project } from "./types";
+import type { EventInfo, FundingRound, Post, Profile, Project } from "./types";
 
 export const demoProfiles: Profile[] = [
   {
     id: "demo-ada", handle: "ada-robotics", displayName: "Ada Okafor", role: "builder",
     bio: "Robotics engineer building low-cost manipulators for small warehouses.",
     githubLogin: "ada-robotics", xHandle: "ada_builds", identityChecked: true,
+  },
+  {
+    id: "demo-sam", handle: "sam-builds", displayName: "Sam Patel", role: "builder",
+    bio: "Ex-big-tech engineer. Building a voice-controlled drone for site inspections.",
+    githubLogin: "sam-builds", identityChecked: true,
   },
   {
     id: "demo-host", handle: "london-physical-ai", displayName: "London Physical AI Club", role: "host",
@@ -40,6 +45,37 @@ export const demoProjects: Project[] = [
       partsList: [{ item: "STS3215 servo", qty: 6 }, { item: "Raspberry Pi 5", qty: 1 }, { item: "USB camera", qty: 1 }],
     },
     private: { repoUrl: "https://github.com/", architecture: "Camera → VLA policy on a laptop GPU → servo controller over USB." },
+  },
+];
+
+demoProjects.push({
+  id: "demo-p2", slug: "inspection-drone", ownerId: "demo-sam", teamIds: [], kind: "hardware",
+  title: "Voice-controlled inspection drone",
+  problem: "Site managers spend hours on ladders checking roofs and gutters.",
+  buildTimeDays: 5, buildCostGbp: 1180,
+  specs: { "Flight time": "22 min", Camera: "4K, 3-axis gimbal", Control: "Spoken commands, on-device speech model" },
+  toolsUsed: ["PX4", "Whisper", "Claude"],
+  eventSlug: "physical-ai-build-day-1",
+  acceptsPilotRequests: true, published: true,
+  versions: [{ label: "v0.1", notes: "First outdoor flight with voice control.", releasedAt: "2026-11-21" }],
+});
+
+// Sample feed. Videos are left out, so the feed shows placeholder frames.
+export const demoPosts: Post[] = [
+  {
+    id: "demo-post-3", authorId: "demo-ada", projectId: "demo-p1",
+    caption: "v0.2 is in: a suction gripper replaced the claw and picks are 30% faster. Here it is clearing a mixed tray of 40 parcels.",
+    durationSeconds: 94, createdAt: "2026-12-09T17:20:00Z",
+  },
+  {
+    id: "demo-post-2", authorId: "demo-sam", projectId: "demo-p2",
+    caption: "First outdoor flight with voice control. \"Check the north gutter\" → it plans the route, flies it and flags two blocked downpipes.",
+    durationSeconds: 151, createdAt: "2026-12-07T11:05:00Z",
+  },
+  {
+    id: "demo-post-1", authorId: "demo-ada", projectId: "demo-p1",
+    caption: "Built this at Physical AI Build Day #1: a £640 arm that sorts parcels by reading the labels. Two days, six servos, one camera.",
+    durationSeconds: 48, createdAt: "2026-11-21T18:40:00Z",
   },
 ];
 

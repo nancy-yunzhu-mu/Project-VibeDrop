@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { checkDuration, MAX_CAPTION } from "@/lib/posts";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 
 export interface FormState {
@@ -43,4 +45,32 @@ export async function requestAccess(_prev: FormState, form: FormData): Promise<F
     .from("access_requests").insert({ project_id: projectId, requester_id: auth.user.id, message: message || null });
   if (error) return { ok: false, message: "Only identity-checked members can ask, once per project." };
   return { ok: true, message: "Requested. The builder decides who sees this level." };
+}
+
+/** Publish a feed post. The video is already uploaded to the "videos" bucket by the browser. */
+export async function createPost(input: {
+  projectId: string;
+  videoPath: string;
+  caption: string;
+  durationSeconds: number;
+}): Promise<FormState> {
+  const caption = input.caption.trim();
+  if (!input.projectId) return { ok: false, message: "Choose the project this video is about." };
+  if (!caption || caption.length > MAX_CAPTION) return { ok: false, message: "Add a caption (up to 1,000 characters)." };
+  const duration = checkDuration(input.durationSeconds);
+  if (!duration.ok) return { ok: false, message: duration.reason };
+  if (!supabaseConfigured()) return { ok: false, message: "Posting needs Supabase to be connected." };
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false, message: "Sign in first." };
+  if (!input.videoPath.startsWith(`${auth.user.id}/`)) return { ok: false, message: "Upload the video again." };
+
+  const { error } = await supabase.from("posts").insert({
+    author_id: auth.user.id, project_id: input.projectId, video_path: input.videoPath,
+    caption, duration_seconds: Math.round(input.durationSeconds * 10) / 10,
+  });
+  if (error) return { ok: false, message: "Could not publish. You can only post about projects you're part of." };
+  revalidatePath("/");
+  return { ok: true, message: "Posted." };
 }

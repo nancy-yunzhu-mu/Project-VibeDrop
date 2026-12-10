@@ -58,3 +58,21 @@ export interface EventInfo {
   bookingUrl?: string;
   theme?: string;
 }
+
+export interface Post {
+  id: string;
+  authorId: string;
+  projectId: string;
+  videoUrl?: string; // absent in demo mode: a placeholder frame is shown
+  posterUrl?: string;
+  caption: string;
+  durationSeconds: number;
+  createdAt: string; // ISO
+}
+
+/** A post with what the feed needs to show alongside it. */
+export interface FeedItem {
+  post: Post;
+  author: Profile;
+  project: Pick<Project, "slug" | "title" | "problem" | "kind" | "buildTimeDays" | "buildCostGbp">;
+}

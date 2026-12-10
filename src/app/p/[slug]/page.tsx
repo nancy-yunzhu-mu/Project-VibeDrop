@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RequestAccess } from "@/components/RequestAccess";
+import { FeedPost } from "@/components/FeedPost";
 import { PilotRequest, TryItLink } from "@/components/TryIt";
-import { getProject, recordView } from "@/lib/data";
+import { getProject, listProjectPosts, recordView } from "@/lib/data";
 import { canView, deepestLevel, shareOnXUrl, tryItAction } from "@/lib/visibility";
 
 export async function generateMetadata({ params }: PageProps<"/p/[slug]">): Promise<Metadata> {
@@ -39,6 +40,7 @@ async function ProjectView({ params }: { params: Promise<{ slug: string }> }) {
 
   const pageUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/p/${project.slug}`;
   const action = tryItAction(project);
+  const posts = await listProjectPosts(project.id);
 
   return (
     <article className="space-y-8">
@@ -57,6 +59,15 @@ async function ProjectView({ params }: { params: Promise<{ slug: string }> }) {
           </a>
         </div>
       </header>
+
+      {posts.length > 0 && (
+        <section>
+          <h2 className="mb-3 font-semibold">Videos</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            {posts.map((item) => <FeedPost key={item.post.id} item={item} showProject={false} />)}
+          </div>
+        </section>
+      )}
 
       {project.teaserVideoUrl && (
         <video src={project.teaserVideoUrl} controls className="w-full rounded-xl border border-neutral-200" />

@@ -2,7 +2,8 @@
 
 A verified record of what builders make, starting with physical AI in London.
 
-Every project gets a lasting page: a short demo, build time, cost and specifications, a version history,
+The home page is a **video feed**, like LinkedIn: builders post 30-second to 3-minute videos, and every post
+links to its project page. Every project gets a lasting page: a short demo, build time, cost and specifications, a version history,
 and a **Try it** button (a live demo for software, a free pilot request for hardware). Builders choose who
 sees each layer and share the page on X. Event hosts keep their own booking tool and use VibeDrop to run
 and record the build day.
@@ -17,11 +18,12 @@ npm run dev        # http://localhost:3000
 ```
 
 With no environment variables the site runs in **demo mode** with sample content, for example
-`/p/parcel-sorting-arm`, `/b/ada-robotics` and `/e/physical-ai-build-day-1`.
+`/` (the feed), `/p/parcel-sorting-arm`, `/b/ada-robotics` and `/e/physical-ai-build-day-1`.
 
 To use real data, create a Supabase project, then:
 
-1. Run `supabase/migrations/0001_init.sql` in the Supabase SQL editor (or `supabase db push`).
+1. Run the files in `supabase/migrations/` in order in the Supabase SQL editor (or `supabase db push`).
+   `0002_posts.sql` also creates the public `videos` storage bucket (MP4, WebM or MOV, up to 200 MB).
 2. Turn on the GitHub provider under Authentication → Providers, with `<site>/auth/callback` as a redirect URL.
 3. Copy `.env.example` to `.env.local` and fill in the Supabase URL and anon key.
 
@@ -38,6 +40,12 @@ deeper level. `src/lib/visibility.ts` mirrors the rules for the UI and strips hi
 
 Funding rounds: a founder lists a round (no amounts or percentages) and names the investors; a round
 becomes public only once a named investor confirms it. Nothing is ever shown as "unconfirmed".
+
+## Video posts
+
+Videos must run 30 seconds to 3 minutes. The browser reads the length before uploading, the server action
+checks it again, and the database rejects anything outside that range. Only people on a project's team can post
+about it, and each user uploads only into their own folder of the `videos` bucket.
 
 ## Checks
 
